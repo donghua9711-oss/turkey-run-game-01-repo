@@ -137,15 +137,15 @@ function spawnPattern(world, stage) {
     const n = 4 + Math.floor(world.random() * 2);
     for (let i = 0; i < n; i++) place('corn', i * 58);
   } else if (kind === 'fence' && roll < 0.35) {
-    place('fence', 0); place('corn', 26); place('corn', 245);
+    place('fence', 0); place('corn', 152); place('corn', 214); // the landing is the reward
   } else if (kind === 'fence' && roll < 0.62 && world.stageIndex >= 1) {
     place('fence', 0); place('fence', 215); // double fence: jump, land, jump again
   } else if (kind === 'fence' && world.stageIndex >= 1) {
     place('fence', 0, { h: 152 }); // the tall stack: only the flap clears it
   } else if (kind === 'mud' && roll < 0.5) {
-    place('mud', 0); place('fence', 265); place('corn', 291); // slog, jump, snack
+    place('mud', 0); place('fence', 265); place('corn', 402); // slog, jump, snack — clear of both
   } else if (kind === 'hay' && roll < 0.4) {
-    place('hay', 0); place('fence', 320); place('corn', 435);
+    place('hay', 0); place('fence', 320); place('corn', 448);
   } else {
     place(kind, 0);
   }

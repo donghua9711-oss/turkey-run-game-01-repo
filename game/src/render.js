@@ -30,7 +30,6 @@ export function render(ctx, game, world) {
   drawBackground(ctx, game, stage);
   drawGround(ctx, game, stage);
   for (const o of world.obstacles) if (o.active && o.kind === 'mud') drawMud(ctx, o);
-  for (const o of world.obstacles) if (o.active && (o.kind === 'corn' || o.kind === 'cranberry')) drawPickup(ctx, o, game.time);
   drawFarmer(ctx, game);
   drawTurkey(ctx, game);
   for (const o of world.obstacles) {
@@ -44,6 +43,9 @@ export function render(ctx, game, world) {
     else if (o.kind === 'branch') drawBranch(ctx, o, world.stageIndex);
     else if (o.kind === 'cleaver') drawCleaver(ctx, game, o);
   }
+  // Pickups LAST, on top of everything, with a halo: a reward must never
+  // blend into the scenery or hide inside an obstacle's silhouette.
+  for (const o of world.obstacles) if (o.active && (o.kind === 'corn' || o.kind === 'cranberry')) drawPickup(ctx, o, game.time);
   drawParticles(ctx, world);
   drawPopups(ctx, game);
   ctx.restore();
@@ -218,6 +220,12 @@ function drawPickup(ctx, o, time) {
   if (o.kind === 'corn') {
     const x = o.x + 20;
     const y = GROUND_Y - 92 + bob;
+    // A warm pulsing halo: this is FOOD, it glows, it is never scenery.
+    const glow = 30 + Math.sin(time * 4 + o.x * 0.05) * 5;
+    ctx.fillStyle = 'rgba(255, 216, 77, 0.32)';
+    ctx.beginPath(); ctx.arc(x, y, glow, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 240, 170, 0.5)';
+    ctx.beginPath(); ctx.arc(x, y, glow * 0.55, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(0.5);
@@ -236,6 +244,8 @@ function drawPickup(ctx, o, time) {
   } else {
     const x = o.x + 22;
     const y = GROUND_Y - 66 + bob;
+    ctx.fillStyle = 'rgba(229, 72, 77, 0.3)';
+    ctx.beginPath(); ctx.arc(x, y, 27 + Math.sin(time * 4 + o.x * 0.05) * 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e5484d';
     ctx.beginPath(); ctx.arc(x - 9, y + 4, 11, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(x + 9, y + 4, 11, 0, Math.PI * 2); ctx.fill();
