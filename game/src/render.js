@@ -79,11 +79,14 @@ function drawBackground(ctx, game, stage) {
     ctx.lineWidth = 10;
     ctx.strokeRect(880, 232, 190, 140);
     ctx.beginPath(); ctx.moveTo(975, 232); ctx.lineTo(975, 372); ctx.stroke();
-    ctx.fillStyle = 'rgba(95, 56, 32, 0.8)';
-    for (let i = 0; i < 4; i++) {
-      const x = 120 + i * 210 - (scroll * 0.12) % 210;
-      ctx.beginPath(); ctx.arc(x + 40, 208, 32, 0, Math.PI); ctx.fill();
-      ctx.fillRect(x + 36, 164, 8, 18);
+    // A plain shelf with plates: flat, high and quiet, so it can never be
+    // mistaken for the pan-rack obstacle the turkey must duck under.
+    ctx.fillStyle = 'rgba(95, 56, 32, 0.5)';
+    ctx.fillRect(96, 196, 560, 7);
+    ctx.fillStyle = 'rgba(243, 226, 199, 0.5)';
+    for (let i = 0; i < 5; i++) {
+      const x = 140 + i * 108 - (scroll * 0.1) % 108;
+      ctx.beginPath(); ctx.ellipse(x, 188, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = 'rgba(60, 34, 18, 0.55)';
     ctx.font = `700 30px ${SERIF}`;
@@ -119,11 +122,17 @@ function drawBackground(ctx, game, stage) {
     ctx.strokeRect(barnX + 58, GROUND_Y - 88, 40, 88);
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = 'rgba(90, 52, 24, 0.65)';
-  for (let i = -1; i < 12; i++) {
-    const x = i * 128 - (scroll * 0.55) % 128;
-    ctx.fillRect(x, GROUND_Y - 44, 10, 44);
-    ctx.fillRect(x - 4, GROUND_Y - 38, 60, 7);
+  // Soft bushes drift past at mid-distance: rounded and pale, so nothing in
+  // the scenery can be mistaken for the fence the turkey must jump.
+  ctx.fillStyle = 'rgba(122, 94, 44, 0.4)';
+  for (let i = -1; i < 9; i++) {
+    const x = i * 170 - (scroll * 0.55) % 170;
+    ctx.beginPath();
+    ctx.ellipse(x + 40, GROUND_Y - 12, 44, 17, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + 74, GROUND_Y - 9, 30, 12, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
   }
 }
 
@@ -151,15 +160,57 @@ function drawGround(ctx, game, stage) {
   ctx.fillRect(0, GROUND_Y, VIEW_W, 4);
 }
 
+const OUTLINE = 'rgba(46, 26, 10, 0.55)';
+
+// A soft contact shadow grounds every obstacle: it reads as a THING in the
+// world, not a mark on the backdrop.
+function groundShadow(ctx, cx, w) {
+  ctx.fillStyle = 'rgba(40, 20, 5, 0.3)';
+  ctx.beginPath();
+  ctx.ellipse(cx, GROUND_Y + 13, w / 2, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// The response marker: a small amber sign with a block arrow — up means
+// jump it, down means duck it. It bobs gently as the obstacle approaches.
+function responseMarker(ctx, cx, cy, dir, phase) {
+  const y = cy + Math.sin(phase) * 2.5;
+  ctx.fillStyle = '#ffb224';
+  ctx.beginPath(); ctx.arc(cx, y, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#3a2405';
+  ctx.beginPath();
+  if (dir === 'up') {
+    ctx.moveTo(cx, y - 7); ctx.lineTo(cx + 7, y + 2); ctx.lineTo(cx + 2.6, y + 2);
+    ctx.lineTo(cx + 2.6, y + 7); ctx.lineTo(cx - 2.6, y + 7); ctx.lineTo(cx - 2.6, y + 2);
+    ctx.lineTo(cx - 7, y + 2);
+  } else {
+    ctx.moveTo(cx, y + 7); ctx.lineTo(cx + 7, y - 2); ctx.lineTo(cx + 2.6, y - 2);
+    ctx.lineTo(cx + 2.6, y - 7); ctx.lineTo(cx - 2.6, y - 7); ctx.lineTo(cx - 2.6, y - 2);
+    ctx.lineTo(cx - 7, y - 2);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
 function drawMud(ctx, o) {
+  ctx.fillStyle = '#54371c';
+  ctx.beginPath();
+  ctx.ellipse(o.x + o.w / 2, GROUND_Y + 16, o.w / 2, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = '#6e4a26';
   ctx.beginPath();
-  ctx.ellipse(o.x + o.w / 2, GROUND_Y + 16, o.w / 2, 15, 0, 0, Math.PI * 2);
+  ctx.ellipse(o.x + o.w / 2, GROUND_Y + 14, o.w / 2 - 12, 10, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
   ctx.beginPath();
-  ctx.ellipse(o.x + o.w / 2 - 18, GROUND_Y + 12, 34, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(o.x + o.w / 2 - 18, GROUND_Y + 11, 34, 5, 0, 0, Math.PI * 2);
   ctx.fill();
+  responseMarker(ctx, o.x + o.w / 2, GROUND_Y - 44, 'up', o.x * 0.06);
 }
 
 function drawPickup(ctx, o, time) {
@@ -196,26 +247,48 @@ function drawPickup(ctx, o, time) {
 }
 
 function drawFence(ctx, o) {
+  const top = GROUND_Y - o.h;
+  groundShadow(ctx, o.x + o.w / 2, o.w + 16);
+  // Two stout posts with pointed caps — unmistakably a fence.
   ctx.fillStyle = '#8a5a2e';
-  ctx.fillRect(o.x + 6, GROUND_Y - o.h, 12, o.h);
-  ctx.fillRect(o.x + o.w - 18, GROUND_Y - o.h, 12, o.h);
-  ctx.fillStyle = '#a06a34';
-  ctx.fillRect(o.x, GROUND_Y - o.h + 14, o.w, 13);
-  ctx.fillRect(o.x, GROUND_Y - o.h + 52, o.w, 13);
-  ctx.fillStyle = 'rgba(0,0,0,0.15)';
-  ctx.fillRect(o.x, GROUND_Y - 6, o.w, 6);
+  for (const px of [o.x + 5, o.x + o.w - 19]) {
+    ctx.fillRect(px, top + 8, 14, o.h - 8);
+    ctx.beginPath();
+    ctx.moveTo(px - 2, top + 9); ctx.lineTo(px + 7, top - 3); ctx.lineTo(px + 16, top + 9);
+    ctx.closePath(); ctx.fill();
+  }
+  // Rails with a dark edge so the silhouette pops off the hills.
+  ctx.fillStyle = '#a9713f';
+  const rails = o.h > 110 ? [16, 62, 108] : [16, 58];
+  for (const dy of rails) {
+    if (top + dy > GROUND_Y - 14) continue;
+    ctx.fillRect(o.x, top + dy, o.w, 14);
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(o.x, top + dy, o.w, 14);
+  }
+  responseMarker(ctx, o.x + o.w / 2, top - 30, 'up', o.x * 0.06);
 }
 
 function drawHay(ctx, o) {
   const y = GROUND_Y - o.h;
-  ctx.fillStyle = '#e3b94f';
+  groundShadow(ctx, o.x + o.w / 2, o.w + 18);
+  ctx.fillStyle = '#eec95c';
   ctx.beginPath();
   ctx.moveTo(o.x, GROUND_Y);
   ctx.quadraticCurveTo(o.x + 6, y + 8, o.x + o.w / 2, y);
   ctx.quadraticCurveTo(o.x + o.w - 6, y + 8, o.x + o.w, GROUND_Y);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#c1912f';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // The dark arch at the front is the hiding mouth: duck in, disappear.
+  ctx.fillStyle = 'rgba(74, 50, 14, 0.85)';
+  ctx.beginPath();
+  ctx.ellipse(o.x + o.w / 2, GROUND_Y, 26, 30, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#b8892e';
+  ctx.lineWidth = 4;
   for (let i = 0; i < 4; i++) {
     ctx.beginPath();
     ctx.moveTo(o.x + 12 + i * 22, GROUND_Y - 8);
@@ -232,11 +305,15 @@ function drawHay(ctx, o) {
 function drawPumpkin(ctx, o) {
   const cx = o.x + o.w / 2;
   const cy = GROUND_Y - o.h / 2;
+  groundShadow(ctx, cx, o.w + 12);
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(o.spin * 0.4);
   ctx.fillStyle = '#e07b24';
   ctx.beginPath(); ctx.ellipse(0, 0, o.w / 2, o.h / 2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
   ctx.strokeStyle = '#b85d14';
   ctx.lineWidth = 3;
   for (const dx of [-16, 0, 16]) {
@@ -245,12 +322,17 @@ function drawPumpkin(ctx, o) {
   ctx.restore();
   ctx.fillStyle = '#5d7a2c';
   ctx.fillRect(cx - 4, GROUND_Y - o.h - 4, 8, 10);
+  responseMarker(ctx, cx, GROUND_Y - o.h - 28, 'up', o.x * 0.06);
 }
 
 function drawOven(ctx, o, time) {
   const y = GROUND_Y - o.h;
+  groundShadow(ctx, o.x + o.w / 2, o.w + 18);
   ctx.fillStyle = '#3f4652';
   ctx.fillRect(o.x, y, o.w, o.h);
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(o.x, y, o.w, o.h);
   ctx.fillStyle = '#596273';
   ctx.fillRect(o.x, y, o.w, 26);
   for (let i = 0; i < 4; i++) {
@@ -273,19 +355,25 @@ function drawOven(ctx, o, time) {
   ctx.fillStyle = '#f3f0e6';
   ctx.font = `700 17px ${SANS}`;
   ctx.fillText('HOT!', o.x + 38, y + 44);
+  responseMarker(ctx, o.x + o.w / 2, y - 30, 'up', o.x * 0.06);
 }
 
 function drawKnifeStand(ctx, o) {
   const y = GROUND_Y - o.h;
+  groundShadow(ctx, o.x + o.w / 2, o.w + 14);
   ctx.fillStyle = '#7a4a2c';
   ctx.fillRect(o.x + 8, y + 30, o.w - 16, o.h - 30);
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(o.x + 8, y + 30, o.w - 16, o.h - 30);
   ctx.fillStyle = '#5f3820';
   ctx.fillRect(o.x, y + 22, o.w, 12);
-  drawKnifeShape(ctx, o.x + o.w / 2, y + 8, -0.5, 1.15);
-  drawKnifeShape(ctx, o.x + o.w / 2 - 14, y + 16, 0.35, 0.95);
+  drawKnifeShape(ctx, o.x + o.w / 2, y + 6, -0.5, 1.45);
+  drawKnifeShape(ctx, o.x + o.w / 2 - 16, y + 14, 0.35, 1.2);
   ctx.fillStyle = '#f3f0e6';
   ctx.font = `700 15px ${SANS}`;
   ctx.fillText('SHARP!', o.x + 4, y + o.h - 8);
+  responseMarker(ctx, o.x + o.w / 2, y - 28, 'up', o.x * 0.06);
 }
 
 function drawKnifeShape(ctx, cx, cy, angle, scale) {
@@ -308,32 +396,54 @@ function drawKnife(ctx, o) {
 
 function drawBranch(ctx, o, stageIndex) {
   const top = GROUND_Y - o.h;
+  groundShadow(ctx, o.x + 14, 26);
+  groundShadow(ctx, o.x + o.w - 14, 26);
+  // Two posts and a bar held HIGH: the clear gap underneath is the message —
+  // this one you go UNDER, and the hanging sign says so.
   ctx.fillStyle = '#6e4a26';
-  ctx.fillRect(o.x + 2, top, 10, o.h);
-  ctx.fillRect(o.x + o.w - 12, top, 10, o.h);
+  ctx.fillRect(o.x + 2, top, 11, o.h);
+  ctx.fillRect(o.x + o.w - 13, top, 11, o.h);
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(o.x + 2, top, 11, o.h);
+  ctx.strokeRect(o.x + o.w - 13, top, 11, o.h);
   if (stageIndex === 2) {
-    // A kitchen rail with hanging pans and ladles to duck under.
+    // A kitchen rail with hanging pans, kept up high with air beneath.
     ctx.fillStyle = '#3f4652';
-    ctx.fillRect(o.x - 4, top + 26, o.w + 8, 9);
-    for (const dx of [26, 62, 96]) {
-      ctx.fillStyle = 'rgba(40, 40, 46, 0.9)';
-      ctx.beginPath(); ctx.arc(o.x + dx, top + 58, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(o.x + dx - 2, top + 35, 4, 10);
+    ctx.fillRect(o.x - 4, top + 18, o.w + 8, 9);
+    for (const dx of [28, 64, 98]) {
+      ctx.fillStyle = 'rgba(40, 40, 46, 0.92)';
+      ctx.beginPath(); ctx.arc(o.x + dx, top + 46, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = OUTLINE;
+      ctx.stroke();
+      ctx.fillRect(o.x + dx - 2, top + 27, 4, 8);
     }
   } else {
-    // A clothesline strung with the farmer's laundry and drying herbs.
+    // A clothesline: laundry hangs from the line, well above duck height.
     ctx.strokeStyle = '#5d4020';
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(o.x - 2, top + 30); ctx.lineTo(o.x + o.w + 2, top + 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(o.x - 2, top + 22); ctx.lineTo(o.x + o.w + 2, top + 22); ctx.stroke();
     ctx.fillStyle = '#c9563c';
-    ctx.fillRect(o.x + 18, top + 30, 24, 30);
+    ctx.fillRect(o.x + 20, top + 22, 22, 26);
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(o.x + 20, top + 22, 22, 26);
     ctx.fillStyle = '#7fae4c';
-    for (const dx of [58, 70, 82]) {
-      ctx.beginPath(); ctx.ellipse(o.x + dx, top + 44, 5, 13, 0.3, 0, Math.PI * 2); ctx.fill();
+    for (const dx of [60, 71, 82]) {
+      ctx.beginPath(); ctx.ellipse(o.x + dx, top + 34, 4.5, 11, 0.3, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = '#e8e2d2';
-    ctx.fillRect(o.x + 96, top + 30, 20, 26);
+    ctx.fillRect(o.x + 96, top + 22, 18, 22);
+    ctx.strokeRect(o.x + 96, top + 22, 18, 22);
   }
+  // The duck sign hangs from the middle of the bar on a short cord.
+  ctx.strokeStyle = 'rgba(46, 26, 10, 0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(o.x + o.w / 2, top + 27);
+  ctx.lineTo(o.x + o.w / 2, top + 62);
+  ctx.stroke();
+  responseMarker(ctx, o.x + o.w / 2, top + 76, 'down', o.x * 0.06);
 }
 
 function drawCleaver(ctx, o, time) {
@@ -383,6 +493,11 @@ function drawTurkey(ctx, game) {
   ctx.rotate(tilt);
   ctx.scale(scaleX, scaleY);
   ctx.translate(-x, -(baseY - 30));
+  // Drawn a touch larger than life: Bram is the star and must read at a
+  // glance on a phone screen (his collision box stays the fair size).
+  ctx.translate(x, baseY);
+  ctx.scale(1.22, 1.22);
+  ctx.translate(-x, -baseY);
   const squash = t.ducking ? 0.62 : 1;
   const bob = t.grounded && !t.ducking ? Math.sin(t.runPhase * 2) * 2.2 : 0;
   const bodyY = baseY - 40 * squash + bob;
@@ -497,6 +612,7 @@ function drawFarmer(ctx, game) {
   const lean = f.state === 'lunge' ? 0.22 : f.state === 'windup' ? -0.08 : 0.05;
   ctx.translate(x, baseY);
   ctx.rotate(lean);
+  ctx.scale(1.3, 1.3); // a big man: he should loom, not match the turkey
   const legSwing = Math.sin(f.runPhase) * 15;
   const bent = f.state === 'winded' || f.state === 'search' ? 12 : 0;
 
@@ -550,13 +666,13 @@ function drawFarmer(ctx, game) {
 
   // Thought bubbles: the telegraphs the player reads.
   if (f.state === 'windup') {
-    bubble(ctx, x + 26, baseY - 196, '!', '#c22f1d');
+    bubble(ctx, x + 26, baseY - 218, '!', '#c22f1d');
   } else if (f.state === 'search') {
-    bubble(ctx, x + 26, baseY - 196, '?', '#33526e');
+    bubble(ctx, x + 26, baseY - 218, '?', '#33526e');
   } else if (f.state === 'winded') {
     ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
     ctx.font = `700 19px ${SANS}`;
-    ctx.fillText('huff… puff…', x - 34, baseY - 168);
+    ctx.fillText('huff… puff…', x - 34, baseY - 206);
   }
 }
 
@@ -621,81 +737,120 @@ function drawPopups(ctx, game) {
 
 function drawHUD(ctx, game) {
   const t = game.turkey;
-  // Top strip.
-  ctx.fillStyle = 'rgba(24, 16, 8, 0.55)';
-  ctx.fillRect(0, 0, VIEW_W, 86);
-  ctx.fillStyle = '#fff7e0';
-  ctx.font = `700 30px ${SANS}`;
-  ctx.fillText(`${Math.floor(game.distance)} m`, 26, 40);
-  ctx.font = `600 16px ${SANS}`;
+  // One tidy top panel: distance left, progress centre, score right — every
+  // label small and quiet above its number, all inside a single rounded bar.
+  ctx.fillStyle = 'rgba(24, 16, 8, 0.58)';
+  ctx.beginPath();
+  ctx.roundRect(12, 10, VIEW_W - 24, 66, 14);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 233, 168, 0.28)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Left: the distance, the number that matters most.
   ctx.fillStyle = '#ffd98f';
-  ctx.fillText(`of ${GOAL_M} m to the Pardon Podium`, 26, 66);
-  ctx.textAlign = 'right';
+  ctx.font = `700 11px ${SANS}`;
+  try { ctx.letterSpacing = '2px'; } catch { /* plain text fallback */ }
+  ctx.fillText('DISTANCE TO THE PARDON PODIUM', 30, 34);
   ctx.fillStyle = '#fff7e0';
-  ctx.font = `700 30px ${SANS}`;
-  ctx.fillText(`Score ${Math.floor(game.score)}`, VIEW_W - 26, 40);
-  ctx.font = `600 16px ${SANS}`;
-  ctx.fillStyle = '#ffd98f';
-  ctx.fillText(`Corn ${game.corn} · Best ${Math.floor(game.best)}`, VIEW_W - 26, 66);
+  ctx.font = `700 27px ${SANS}`;
+  const distText = `${Math.floor(game.distance)} m`;
+  ctx.fillText(distText, 30, 64);
+  const dW = ctx.measureText(distText).width;
+  ctx.fillStyle = 'rgba(255, 247, 224, 0.55)';
+  ctx.font = `600 15px ${SANS}`;
+  ctx.fillText(`/ ${GOAL_M} m`, 30 + dW + 8, 64);
+
+  // Centre: stage name over a slim progress track with a flag at the end.
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = `700 12px ${SANS}`;
+  ctx.fillText(STAGES[game.stageIndex].name.toUpperCase(), VIEW_W / 2, 34);
+  try { ctx.letterSpacing = '0px'; } catch { /* no-op */ }
+  const rx = 330, rw = 620, ry = 48;
+  ctx.fillStyle = 'rgba(255, 247, 224, 0.25)';
+  ctx.beginPath();
+  ctx.roundRect(rx, ry, rw, 9, 4.5);
+  ctx.fill();
+  ctx.fillStyle = '#ffb224';
+  ctx.beginPath();
+  ctx.roundRect(rx, ry, Math.max(9, rw * Math.min(1, game.distance / GOAL_M)), 9, 4.5);
+  ctx.fill();
+  ctx.fillStyle = '#fff7e0';
+  ctx.beginPath();
+  ctx.arc(rx + rw * Math.min(1, game.distance / GOAL_M), ry + 4.5, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c22f1d';
+  ctx.fillRect(rx + rw - 2, ry - 13, 3.5, 22);
+  ctx.beginPath();
+  ctx.moveTo(rx + rw + 1.5, ry - 13); ctx.lineTo(rx + rw + 17, ry - 7.5); ctx.lineTo(rx + rw + 1.5, ry - 2);
+  ctx.closePath(); ctx.fill();
   ctx.textAlign = 'left';
 
-  // Progress ribbon: farm gate at the left, podium flag at the right.
-  const rx = 300, rw = 680, ry = 30;
-  ctx.fillStyle = 'rgba(255, 247, 224, 0.25)';
-  ctx.fillRect(rx, ry, rw, 10);
-  ctx.fillStyle = '#ffb224';
-  ctx.fillRect(rx, ry, rw * Math.min(1, game.distance / GOAL_M), 10);
+  // Right: score over its combined label line.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffd98f';
+  ctx.font = `700 11px ${SANS}`;
+  try { ctx.letterSpacing = '2px'; } catch { /* plain text fallback */ }
+  ctx.fillText(`CORN ${game.corn} · BEST ${Math.floor(game.best)}`, VIEW_W - 30, 34);
+  try { ctx.letterSpacing = '0px'; } catch { /* no-op */ }
   ctx.fillStyle = '#fff7e0';
-  ctx.beginPath(); ctx.arc(rx + rw * Math.min(1, game.distance / GOAL_M), ry + 5, 7, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#c22f1d';
-  ctx.fillRect(rx + rw - 3, ry - 16, 4, 26);
-  ctx.beginPath();
-  ctx.moveTo(rx + rw + 1, ry - 16); ctx.lineTo(rx + rw + 19, ry - 10); ctx.lineTo(rx + rw + 1, ry - 4);
-  ctx.closePath(); ctx.fill();
-  ctx.font = `600 13px ${SANS}`;
-  ctx.fillStyle = '#ffe9a8';
-  ctx.fillText(STAGES[game.stageIndex].name.toUpperCase(), rx, ry + 34);
+  ctx.font = `700 27px ${SANS}`;
+  ctx.fillText(`Score ${Math.floor(game.score)}`, VIEW_W - 30, 64);
+  ctx.textAlign = 'left';
 
-  // Hearts and feathers in one chip, bottom-left above the ground line.
+  // Hearts and feathers in one chip, the labels inside it.
   ctx.fillStyle = 'rgba(24, 16, 8, 0.5)';
   ctx.beginPath();
-  ctx.roundRect(18, 92, 330, 34, 17);
+  ctx.roundRect(12, 88, 348, 38, 19);
   ctx.fill();
   for (let i = 0; i < 3; i++) {
     ctx.fillStyle = i < t.hearts ? '#e5484d' : 'rgba(255,255,255,0.25)';
-    heartPath(ctx, 40 + i * 34, 105, 11);
+    heartPath(ctx, 38 + i * 32, 104, 11);
     ctx.fill();
   }
+  ctx.fillStyle = 'rgba(255, 247, 224, 0.35)';
+  ctx.fillRect(122, 96, 1.5, 22);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = `700 10px ${SANS}`;
+  ctx.fillText('FEATHERS', 136, 101);
   ctx.fillStyle = 'rgba(255, 247, 224, 0.22)';
-  ctx.fillRect(146, 101, 186, 13);
+  ctx.beginPath();
+  ctx.roundRect(136, 106, 208, 10, 5);
+  ctx.fill();
   ctx.fillStyle = '#8ecae6';
-  ctx.fillRect(146, 101, 186 * (t.feathers / FEATHER_MAX), 13);
-  ctx.fillStyle = '#fff7e0';
-  ctx.font = `700 11px ${SANS}`;
-  ctx.fillText('FEATHERS', 146, 97);
+  ctx.beginPath();
+  ctx.roundRect(136, 106, Math.max(10, 208 * (t.feathers / FEATHER_MAX)), 10, 5);
+  ctx.fill();
 
-  // Farmer danger gauge in its own chip: fills as he closes in.
+  // Farmer danger gauge in its own chip, label inside.
   const danger = 1 - (game.farmer.gap - GAP_GRAB) / (GAP_MAX - GAP_GRAB);
   ctx.fillStyle = 'rgba(24, 16, 8, 0.5)';
   ctx.beginPath();
-  ctx.roundRect(932, 92, 330, 34, 17);
+  ctx.roundRect(920, 88, 348, 38, 19);
   ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = `700 10px ${SANS}`;
+  ctx.fillText('FARMER', 938, 101);
   ctx.fillStyle = 'rgba(255, 247, 224, 0.22)';
-  ctx.fillRect(950, 101, 262, 13);
+  ctx.beginPath();
+  ctx.roundRect(938, 106, 312, 10, 5);
+  ctx.fill();
   ctx.fillStyle = danger > 0.72 ? '#e5484d' : danger > 0.45 ? '#f2a13d' : '#7fae4c';
-  ctx.fillRect(950, 101, 262 * Math.max(0, Math.min(1, danger)), 13);
-  ctx.fillStyle = '#fff7e0';
-  ctx.font = `700 11px ${SANS}`;
-  ctx.fillText('FARMER', 950, 97);
+  ctx.beginPath();
+  ctx.roundRect(938, 106, Math.max(10, 312 * Math.max(0, Math.min(1, danger))), 10, 5);
+  ctx.fill();
   if (danger > 0.72 && Math.floor(game.time * 3) % 2 === 0) {
     ctx.fillStyle = '#ff6b5e';
     ctx.font = `900 21px ${SANS}`;
-    ctx.fillText('HE\'S RIGHT BEHIND YOU!', 950, 138);
+    ctx.fillText('HE\'S RIGHT BEHIND YOU!', 938, 152);
   }
   if (t.hidden) {
     ctx.fillStyle = '#bfe3a8';
     ctx.font = `900 21px ${SANS}`;
-    ctx.fillText('HIDDEN — HE CAN\'T SEE YOU', 470, 138);
+    ctx.textAlign = 'center';
+    ctx.fillText('HIDDEN — HE CAN\'T SEE YOU', VIEW_W / 2, 152);
+    ctx.textAlign = 'left';
   }
 }
 
