@@ -41,7 +41,9 @@ export function stageScene(game, world, name) {
     game.turkey.feathers = 78;
     game.farmer.gap = 208;
     place(world, 'fence', 585);
-    place(world, 'corn', 760);
+    place(world, 'corn', 700);
+    place(world, 'corn', 762);
+    place(world, 'corn', 824);
     place(world, 'hay', 985);
     place(world, 'branch', 1140);
     return;

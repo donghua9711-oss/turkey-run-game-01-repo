@@ -15,7 +15,7 @@ import { pushPopup } from './state.js';
 export const STAGES = [
   {
     name: 'Maple Farmyard', until: 350, speed: 305, gapMin: 430, gapVar: 260,
-    kinds: ['fence', 'hay', 'mud', 'branch', 'corn'],
+    kinds: ['fence', 'hay', 'mud', 'branch', 'corn', 'corn'],
     sky: ['#f7c873', '#f9e3ae'], hill: '#d9905f', ground: '#a9713f', groundDark: '#8d5a30',
   },
   {
@@ -25,7 +25,7 @@ export const STAGES = [
   },
   {
     name: 'The Kitchen', until: 1001, speed: 398, gapMin: 375, gapVar: 210,
-    kinds: ['oven', 'fence', 'hay', 'pumpkin', 'branch', 'corn', 'knifeStand', 'cranberry'],
+    kinds: ['oven', 'fence', 'hay', 'pumpkin', 'branch', 'corn', 'corn', 'knifeStand', 'cranberry'],
     sky: ['#8a5a44', '#c98d64'], hill: '#6e4634', ground: '#7a4a2c', groundDark: '#5f3820',
   },
 ];
@@ -131,18 +131,20 @@ function spawnPattern(world, stage) {
   // Patterns are small fair clusters: a hazard, sometimes a reward above or
   // behind it — the player always has a jump, a duck or a hide available.
   const roll = world.random();
-  if (kind === 'corn' && roll < 0.6) {
-    place('corn', 0); place('corn', 64); place('corn', 128);
+  if (kind === 'corn' && roll < 0.78) {
+    // A proper corn row: four or five cobs in a line, a small feast.
+    const n = 4 + Math.floor(world.random() * 2);
+    for (let i = 0; i < n; i++) place('corn', i * 58);
   } else if (kind === 'fence' && roll < 0.35) {
-    place('fence', 0); place('corn', 26);
+    place('fence', 0); place('corn', 26); place('corn', 245);
   } else if (kind === 'fence' && roll < 0.62 && world.stageIndex >= 1) {
     place('fence', 0); place('fence', 215); // double fence: jump, land, jump again
   } else if (kind === 'fence' && world.stageIndex >= 1) {
     place('fence', 0, { h: 152 }); // the tall stack: only the flap clears it
   } else if (kind === 'mud' && roll < 0.5) {
-    place('mud', 0); place('fence', 265); // slog through mud, or jump both
+    place('mud', 0); place('fence', 265); place('corn', 291); // slog, jump, snack
   } else if (kind === 'hay' && roll < 0.4) {
-    place('hay', 0); place('fence', 320);
+    place('hay', 0); place('fence', 320); place('corn', 435);
   } else {
     place(kind, 0);
   }
