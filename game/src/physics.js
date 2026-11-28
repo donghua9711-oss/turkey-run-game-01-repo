@@ -20,6 +20,14 @@ export function updateTurkey(game, dt, cmd) {
   t.jumpHeld = cmd.jumpHeld;
   t.ducking = cmd.duckHeld && t.grounded;
 
+  // The dive: pressing duck in mid-air slams the turkey back to the ground —
+  // the skill move for clearing a fence and landing before the next one.
+  if (cmd.duckHeld && !t.grounded && !t.dived && t.vy < 200) {
+    t.vy = -MAX_FALL_SPEED * 1.25;
+    t.dived = true;
+    game.events.push('dive');
+  }
+
   if (t.grounded) t.coyote = COYOTE_SECONDS;
   else t.coyote = Math.max(0, t.coyote - dt);
 
@@ -31,6 +39,7 @@ export function updateTurkey(game, dt, cmd) {
     t.buffer = 0;
     t.jumpCutDone = false;
     t.flapsUsed = 0;
+    t.dived = false;
     game.events.push('jump');
   } else if (t.buffer > 0 && !t.grounded && t.flapsUsed === 0 && t.feathers >= FEATHER_FLAP_COST) {
     // Flap: the mid-air second jump.
@@ -53,10 +62,15 @@ export function updateTurkey(game, dt, cmd) {
     t.vy -= gravity * dt;
     if (t.vy < -MAX_FALL_SPEED) t.vy = -MAX_FALL_SPEED;
     t.y += t.vy * dt;
+    // Squash and stretch follow the vertical speed (render-only juice).
+    t.stretch = Math.max(-0.22, Math.min(0.3, t.vy / 4200));
     if (t.y <= 0) {
+      t.landImpact = -t.vy;
       t.y = 0;
       t.vy = 0;
       t.grounded = true;
+      t.dived = false;
+      t.squashT = Math.min(0.22, 0.08 + t.landImpact / 9000);
       game.events.push('land');
     }
   }
@@ -65,6 +79,8 @@ export function updateTurkey(game, dt, cmd) {
   const regen = FEATHER_REGEN * (t.grounded ? 1.6 : 1);
   t.feathers = Math.min(FEATHER_MAX, t.feathers + regen * dt);
 
+  if (t.grounded) t.stretch *= 0.8;
+  t.squashT = Math.max(0, t.squashT - dt);
   t.stumble = Math.max(0, t.stumble - dt);
   t.invulnerable = Math.max(0, t.invulnerable - dt);
   t.runPhase += dt * (t.grounded ? (t.ducking ? 4 : 11) : 2.5);

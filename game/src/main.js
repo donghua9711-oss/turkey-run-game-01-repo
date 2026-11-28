@@ -7,7 +7,7 @@ import { SCREEN, createGame, resetRun, setScreen, pushPopup } from './state.js';
 import { createWorld, updateWorld, burst } from './world.js';
 import { updateTurkey } from './physics.js';
 import { updateFarmer } from './farmer.js';
-import { render } from './render.js';
+import { render, UI_BUTTONS } from './render.js';
 import { createInput } from './input.js';
 import { ensureAudio, setMuted, sfx } from './audio.js';
 import { parseShot, stageScene } from './shots.js';
@@ -60,8 +60,12 @@ function endRun(escaped) {
   }
 }
 
+function insideRect(p, r) {
+  return p && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+}
+
 const actions = {
-  press(kind) {
+  press(kind, point) {
     if (kind === 'gesture') {
       ensureAudio(game);
       return;
@@ -75,6 +79,12 @@ const actions = {
       if (game.screen === SCREEN.PLAYING) setScreen(game, SCREEN.PAUSED);
       else if (game.screen === SCREEN.PAUSED) setScreen(game, SCREEN.PLAYING);
       return;
+    }
+    if (kind === 'tap' && point) {
+      // The drawn buttons are real buttons: a tap on one is unambiguous.
+      if (game.screen === SCREEN.TITLE && insideRect(point, UI_BUTTONS.start)) { startRun(); return; }
+      if ((game.screen === SCREEN.CAUGHT || game.screen === SCREEN.ESCAPED) && insideRect(point, UI_BUTTONS.again)) { startRun(); return; }
+      if (game.screen === SCREEN.PAUSED && insideRect(point, UI_BUTTONS.resume)) { setScreen(game, SCREEN.PLAYING); return; }
     }
     if (kind === 'start' || kind === 'jump' || kind === 'tap') {
       if (game.screen === SCREEN.TITLE) startRun();
@@ -97,9 +107,17 @@ function handleEvents() {
         sfx.flap();
         burst(world, game.turkey.x - 16, 560 - game.turkey.y, '#f3f0e6', 6, 130, 60);
         break;
-      case 'land': sfx.land(); break;
+      case 'land':
+        sfx.land();
+        burst(world, game.turkey.x - 6, 616, '#d9c9a8', game.turkey.landImpact > 800 ? 7 : 3, 150, 60);
+        break;
+      case 'dive': sfx.dive(); break;
+      case 'cleaverwarn': sfx.warn(); break;
+      case 'cleaverfall': sfx.cleaverfall(); break;
       case 'hit':
         sfx.hit();
+        game.shake = 0.55;
+        game.hitStop = 0.05;
         pushPopup(game, 'OUCH!', game.turkey.x - 16, 250, '#ffb3a0');
         break;
       case 'corn': sfx.corn(); break;
@@ -127,7 +145,10 @@ let lastStamp = performance.now();
 function tick(dt) {
   game.time += dt;
   if (game.screen === SCREEN.TITLE) {
-    // A gentle idle: the world drifts and the turkey trots in place.
+    // A gentle idle: the world drifts and the turkey trots in place,
+    // flanking the title card (Bram right, the farmer left).
+    game.turkey.x = 1085;
+    game.farmer.gap = 905;
     game.scrollPx = (game.scrollPx || 0) + 42 * dt;
     game.turkey.runPhase += dt * 9;
     game.farmer.runPhase += dt * 9;
@@ -135,7 +156,23 @@ function tick(dt) {
   }
   if (game.screen !== SCREEN.PLAYING) return;
 
+  // Hit-stop: a hard hit freezes the simulation for a beat (render-only
+  // juice — input and timers resume exactly where they left off).
+  if (game.hitStop > 0) {
+    game.hitStop -= dt;
+    game.shake = Math.max(0, game.shake - dt * 1.4);
+    return;
+  }
+  game.shake = Math.max(0, game.shake - dt * 1.5);
+
   const cmd = input.read();
+  if (game.startTimer > 0) {
+    // "On your marks…": the turkey may hop in place, the world waits.
+    game.startTimer -= dt;
+    updateTurkey(game, dt, cmd);
+    handleEvents();
+    return;
+  }
   updateTurkey(game, dt, cmd);
   updateWorld(game, world, dt);
   updateFarmer(game, dt, world);

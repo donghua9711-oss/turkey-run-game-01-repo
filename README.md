@@ -13,17 +13,21 @@ him the whole way.
 ## How to play
 
 - **Space / W / ↑** — jump. Press again in mid-air to **flap** (costs feathers).
-- **↓ / S** — duck under thrown knives, slide, and **hide in hay bales** so
-  the farmer loses sight of you.
+- **↓ / S** — duck under thrown knives and low lines, slide, **hide in hay
+  bales** so the farmer loses sight of you — and in mid-air, **dive** back
+  to the ground.
 - **Enter** — start / run again. **P** — pause. **M** — mute. Touch buttons
   appear on touch screens; a mouse click also jumps.
 
-Dodge fences, rolling pumpkins, mud, knife stands and roaring ovens. Grab
-corn to refill your feathers and score; a rare cranberry mends a heart. The
-farmer is a real pursuer, not scenery: he reads the run at 8 Hz, telegraphs
-a lunge with a "!" before he dashes, throws carving knives from the second
-stage on, gets winded when he misses, and searches when you hide. Three
-hearts, one podium, no second chances.
+Dodge fences (singles, doubles and a tall stack only the flap clears),
+rolling pumpkins, mud, low lines, knife stands and roaring ovens. In the
+kitchen the farmer throws **two knives at a time**, lunges again sooner,
+and **cleavers drop from the ceiling** — a pulsing shadow warns where one
+will land. Grab corn to refill your feathers and score; a rare cranberry
+mends a heart. The farmer is a real pursuer, not scenery: he reads the run
+at 8 Hz, telegraphs a lunge with a "!" before he dashes, gets winded when
+he misses, and searches when you hide. Three hearts, one podium, no
+second chances.
 
 ## Structure
 

@@ -14,8 +14,8 @@ function place(world, kind, x, extra = {}) {
   if (!o) return;
   Object.assign(o, {
     active: true, kind, x, y: 0, vx: 0, spin: 0, passed: false, rustle: 0,
-    w: { fence: 92, hay: 104, oven: 128, pumpkin: 62, corn: 40, knife: 54 }[kind] || 60,
-    h: { fence: 96, hay: 74, oven: 168, pumpkin: 56, corn: 52, knife: 16 }[kind] || 60,
+    w: { fence: 92, hay: 104, oven: 128, pumpkin: 62, corn: 40, knife: 54, branch: 128, cleaver: 44 }[kind] || 60,
+    h: { fence: 96, hay: 74, oven: 168, pumpkin: 56, corn: 52, knife: 16, branch: 118, cleaver: 52 }[kind] || 60,
   }, extra);
 }
 
@@ -23,9 +23,11 @@ export function stageScene(game, world, name) {
   game.time = 0.4;
   if (name === 'title') {
     game.screen = 'title';
+    // Flank the card: Bram trots on the right, the farmer waits on the left.
+    game.turkey.x = 1085;
+    game.farmer.gap = 905;
     game.turkey.runPhase = 2.2;
     game.farmer.runPhase = 5;
-    game.farmer.gap = 210;
     return;
   }
   if (name === 'play') {
@@ -41,6 +43,7 @@ export function stageScene(game, world, name) {
     place(world, 'fence', 585);
     place(world, 'corn', 760);
     place(world, 'hay', 985);
+    place(world, 'branch', 1140);
     return;
   }
   if (name === 'kitchen') {
@@ -58,6 +61,7 @@ export function stageScene(game, world, name) {
     game.farmer.state = 'windup';
     place(world, 'oven', 716);
     place(world, 'knife', 520, { y: 118, vy: 60 });
+    place(world, 'cleaver', 596, { phase: 'warn', timer: 0.5, drop: 470 });
     place(world, 'corn', 985);
     return;
   }

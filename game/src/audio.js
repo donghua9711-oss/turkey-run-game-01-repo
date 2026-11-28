@@ -70,6 +70,9 @@ export const sfx = {
   throwKnife() { noise(0.16, 0.2, 2400, 500); },
   winded() { tone(400, 180, 0.35, 'sine', 0.18); },
   spotted() { tone(520, 780, 0.14, 'square', 0.2); tone(780, 1040, 0.14, 'square', 0.18, 0.1); },
+  warn() { tone(980, 980, 0.07, 'square', 0.15); tone(980, 980, 0.07, 'square', 0.15, 0.13); },
+  cleaverfall() { noise(0.22, 0.22, 3000, 300); },
+  dive() { noise(0.16, 0.2, 1800, 300); },
   gobble() {
     for (let i = 0; i < 4; i++) tone(420 + Math.random() * 160, 240, 0.07, 'square', 0.13, i * 0.075);
   },

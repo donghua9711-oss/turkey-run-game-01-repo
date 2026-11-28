@@ -21,6 +21,10 @@ export function createTurkey() {
     vy: 0,
     grounded: true,
     ducking: false,
+    dived: false,
+    stretch: 0,
+    squashT: 0,
+    landImpact: 0,
     hidden: false,
     inMud: false,
     coyote: 0,
@@ -63,6 +67,10 @@ export function createGame() {
     best: 0,
     stageIndex: 0,
     stageBanner: 0,
+    startTimer: 0,
+    shake: 0,
+    hitStop: 0,
+    hints: {},
     turkey: createTurkey(),
     farmer: createFarmer(),
     events: [],
@@ -76,6 +84,10 @@ export function createGame() {
 export function resetRun(game) {
   game.distance = 0;
   game.scrollPx = 0;
+  game.startTimer = 1.0;
+  game.shake = 0;
+  game.hitStop = 0;
+  game.hints = {};
   game.score = 0;
   game.corn = 0;
   game.dodges = 0;

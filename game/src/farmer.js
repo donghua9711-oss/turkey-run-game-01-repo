@@ -53,6 +53,8 @@ export function updateFarmer(game, dt, world) {
       } else if (f.throwCooldown <= 0 && world.stageIndex >= 1 && f.gap > 190 && !t.hidden) {
         f.throwCooldown = 2.6 + world.random() * 1.8;
         world.throwKnife(game);
+        // In the kitchen he throws a second knife a beat later.
+        if (world.stageIndex >= 2) world.secondKnifeIn = 0.38;
         game.events.push('throw');
       }
       break;
@@ -76,7 +78,8 @@ export function updateFarmer(game, dt, world) {
     case 'winded': {
       f.gap += 95 * dt;
       if (f.stateTime >= 1.15) {
-        f.lungeCooldown = 2.4 + world.random() * 1.6;
+        // He recovers faster in the kitchen — the last stage is the hottest.
+        f.lungeCooldown = world.stageIndex >= 2 ? 1.6 + world.random() * 1.0 : 2.4 + world.random() * 1.6;
         changeState(f, 'chase');
       }
       break;
