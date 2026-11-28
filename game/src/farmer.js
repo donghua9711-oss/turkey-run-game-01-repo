@@ -28,6 +28,23 @@ export function updateFarmer(game, dt, world) {
   const t = game.turkey;
   f.stateTime += dt;
   f.runPhase += dt * (f.state === 'winded' || f.state === 'search' ? 2 : 12);
+  f.hopT = Math.max(0, f.hopT - dt);
+  f.duckT = Math.max(0, f.duckT - dt);
+
+  // He is a man, not a ghost: the world's obstacles are in HIS way too.
+  // He hops the solid ones and ducks under the low branch, just like Bram.
+  if (world) {
+    const farmerX = t.x - f.gap;
+    for (const o of world.obstacles) {
+      if (!o.active || o.hopped) continue;
+      if (o.x + (o.w || 40) < farmerX + 30) {
+        o.hopped = true;
+        if (o.kind === 'branch') f.duckT = 0.42;
+        else if (o.kind === 'fence' || o.kind === 'hay' || o.kind === 'pumpkin'
+          || o.kind === 'oven' || o.kind === 'knifeStand' || o.kind === 'mud') f.hopT = 0.38;
+      }
+    }
+  }
 
   // Perception: cheap facts, refreshed on a timer.
   f.perceiveTime -= dt;

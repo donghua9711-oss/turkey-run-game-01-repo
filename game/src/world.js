@@ -63,7 +63,7 @@ function makePool(n, factory) {
 export function createWorld(seed) {
   return {
     stageIndex: 0,
-    obstacles: makePool(40, () => ({ active: false, kind: 'fence', x: 0, y: 0, vx: 0, spin: 0, passed: false, rustle: 0, phase: '', timer: 0, drop: 0 })),
+    obstacles: makePool(40, () => ({ active: false, kind: 'fence', x: 0, y: 0, vx: 0, spin: 0, passed: false, rustle: 0, hopped: false, phase: '', timer: 0, drop: 0 })),
     particles: makePool(90, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, size: 3, colour: '#fff', gravity: 0 })),
     spawnIn: 620,
     secondKnifeIn: 0,
@@ -121,6 +121,7 @@ function spawnPattern(world, stage) {
     o.spin = 0;
     o.passed = false;
     o.rustle = 0;
+    o.hopped = false;
     o.phase = '';
     o.timer = 0;
     o.drop = 0;
@@ -196,7 +197,8 @@ export function updateWorld(game, world, dt) {
     if (world.secondKnifeIn <= 0) world.throwKnife(game);
   }
 
-  // Falling cleavers (kitchen stage): a shadow warns where one will drop.
+  // Hurled cleavers (kitchen stage): he throws them over the turkey's head
+  // to stick in the floor ahead — a shadow warns where one will land.
   if (world.stageIndex >= 2 && game.distance < GOAL_M - 40) {
     world.cleaverIn -= dt;
     if (world.cleaverIn <= 0) {

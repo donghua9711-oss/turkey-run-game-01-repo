@@ -42,7 +42,7 @@ export function render(ctx, game, world) {
     else if (o.kind === 'knifeStand') drawKnifeStand(ctx, o);
     else if (o.kind === 'knife') drawKnife(ctx, o);
     else if (o.kind === 'branch') drawBranch(ctx, o, world.stageIndex);
-    else if (o.kind === 'cleaver') drawCleaver(ctx, o, game.time);
+    else if (o.kind === 'cleaver') drawCleaver(ctx, game, o);
   }
   drawParticles(ctx, world);
   drawPopups(ctx, game);
@@ -328,51 +328,67 @@ function drawPumpkin(ctx, o) {
 function drawOven(ctx, o, time) {
   const y = GROUND_Y - o.h;
   groundShadow(ctx, o.x + o.w / 2, o.w + 18);
-  ctx.fillStyle = '#3f4652';
-  ctx.fillRect(o.x, y, o.w, o.h);
+  // A kitchen ISLAND — the kind that really does stand mid-kitchen: a wood
+  // counter with a hot hob on top and the oven door glowing in its front.
+  ctx.fillStyle = '#6e4a2c';
+  ctx.fillRect(o.x, y + 22, o.w, o.h - 22);
   ctx.strokeStyle = OUTLINE;
   ctx.lineWidth = 3;
-  ctx.strokeRect(o.x, y, o.w, o.h);
-  ctx.fillStyle = '#596273';
-  ctx.fillRect(o.x, y, o.w, 26);
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = '#22262e';
-    ctx.beginPath(); ctx.arc(o.x + 22 + i * 28, y + 13, 8, 0, Math.PI * 2); ctx.fill();
-  }
-  // The oven mouth: a glowing door the turkey must not meet at ground level.
+  ctx.strokeRect(o.x, y + 22, o.w, o.h - 22);
+  ctx.strokeStyle = 'rgba(46, 26, 10, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(o.x + o.w / 2, y + 26); ctx.lineTo(o.x + o.w / 2, GROUND_Y - 4); ctx.stroke();
+  // The worktop slab with two burner rings, one still glowing.
+  ctx.fillStyle = '#4a4f58';
+  ctx.fillRect(o.x - 4, y, o.w + 8, 24);
+  ctx.strokeStyle = OUTLINE;
+  ctx.strokeRect(o.x - 4, y, o.w + 8, 24);
+  ctx.fillStyle = '#22262e';
+  ctx.beginPath(); ctx.arc(o.x + 34, y + 12, 9, 0, Math.PI * 2); ctx.fill();
   const flicker = 0.75 + Math.sin(time * 11 + o.x) * 0.25;
+  ctx.strokeStyle = `rgba(255, ${Math.floor(110 * flicker)}, 40, 0.95)`;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(o.x + o.w - 34, y + 12, 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#22262e';
+  ctx.beginPath(); ctx.arc(o.x + o.w - 34, y + 12, 5, 0, Math.PI * 2); ctx.fill();
+  // The oven door in the island's front: dark glass, fire inside.
   ctx.fillStyle = `rgba(255, ${Math.floor(120 * flicker)}, 40, 0.95)`;
-  ctx.fillRect(o.x + 16, y + 52, o.w - 32, o.h - 74);
+  ctx.fillRect(o.x + 18, y + 44, o.w - 36, o.h - 70);
   ctx.fillStyle = '#ffd94d';
   ctx.beginPath();
-  ctx.moveTo(o.x + 34, y + o.h - 24);
-  ctx.quadraticCurveTo(o.x + 52, y + 74, o.x + 64, y + o.h - 24);
-  ctx.quadraticCurveTo(o.x + 76, y + 84, o.x + 90, y + o.h - 24);
+  ctx.moveTo(o.x + 36, y + o.h - 28);
+  ctx.quadraticCurveTo(o.x + 54, y + 78, o.x + 66, y + o.h - 28);
+  ctx.quadraticCurveTo(o.x + 78, y + 88, o.x + 92, y + o.h - 28);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#22262e';
   ctx.lineWidth = 5;
-  ctx.strokeRect(o.x + 16, y + 52, o.w - 32, o.h - 74);
+  ctx.strokeRect(o.x + 18, y + 44, o.w - 36, o.h - 70);
   ctx.fillStyle = '#f3f0e6';
-  ctx.font = `700 17px ${SANS}`;
-  ctx.fillText('HOT!', o.x + 38, y + 44);
+  ctx.font = `700 16px ${SANS}`;
+  ctx.fillText('HOT!', o.x + 40, y + 40);
   responseMarker(ctx, o.x + o.w / 2, y - 30, 'up', o.x * 0.06);
 }
 
 function drawKnifeStand(ctx, o) {
   const y = GROUND_Y - o.h;
   groundShadow(ctx, o.x + o.w / 2, o.w + 14);
-  ctx.fillStyle = '#7a4a2c';
-  ctx.fillRect(o.x + 8, y + 30, o.w - 16, o.h - 30);
+  // A butcher's block on legs — real kitchen furniture, with the knives
+  // stuck in its top where a cook leaves them.
+  ctx.fillStyle = '#5f3820';
+  for (const lx of [o.x + 8, o.x + o.w - 16]) ctx.fillRect(lx, y + o.h - 34, 8, 34);
+  ctx.fillStyle = '#8a5a2e';
+  ctx.fillRect(o.x, y + 26, o.w, o.h - 60);
   ctx.strokeStyle = OUTLINE;
   ctx.lineWidth = 2.5;
-  ctx.strokeRect(o.x + 8, y + 30, o.w - 16, o.h - 30);
-  ctx.fillStyle = '#5f3820';
-  ctx.fillRect(o.x, y + 22, o.w, 12);
-  drawKnifeShape(ctx, o.x + o.w / 2, y + 6, -0.5, 1.45);
-  drawKnifeShape(ctx, o.x + o.w / 2 - 16, y + 14, 0.35, 1.2);
+  ctx.strokeRect(o.x, y + 26, o.w, o.h - 60);
+  ctx.fillStyle = '#a9713f';
+  ctx.fillRect(o.x - 3, y + 14, o.w + 6, 14);
+  ctx.strokeRect(o.x - 3, y + 14, o.w + 6, 14);
+  drawKnifeShape(ctx, o.x + o.w / 2, y + 4, -0.5, 1.45);
+  drawKnifeShape(ctx, o.x + o.w / 2 - 16, y + 10, 0.35, 1.2);
   ctx.fillStyle = '#f3f0e6';
-  ctx.font = `700 15px ${SANS}`;
-  ctx.fillText('SHARP!', o.x + 4, y + o.h - 8);
+  ctx.font = `700 14px ${SANS}`;
+  ctx.fillText('SHARP!', o.x + 6, y + o.h - 40);
   responseMarker(ctx, o.x + o.w / 2, y - 28, 'up', o.x * 0.06);
 }
 
@@ -396,19 +412,17 @@ function drawKnife(ctx, o) {
 
 function drawBranch(ctx, o, stageIndex) {
   const top = GROUND_Y - o.h;
-  groundShadow(ctx, o.x + 14, 26);
-  groundShadow(ctx, o.x + o.w - 14, 26);
-  // Two posts and a bar held HIGH: the clear gap underneath is the message —
-  // this one you go UNDER, and the hanging sign says so.
-  ctx.fillStyle = '#6e4a26';
-  ctx.fillRect(o.x + 2, top, 11, o.h);
-  ctx.fillRect(o.x + o.w - 13, top, 11, o.h);
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(o.x + 2, top, 11, o.h);
-  ctx.strokeRect(o.x + o.w - 13, top, 11, o.h);
   if (stageIndex === 2) {
-    // A kitchen rail with hanging pans, kept up high with air beneath.
+    // Kitchen: a rail fixed across the work lane, pans hanging from it.
+    groundShadow(ctx, o.x + 14, 26);
+    groundShadow(ctx, o.x + o.w - 14, 26);
+    ctx.fillStyle = '#6e4a26';
+    ctx.fillRect(o.x + 2, top, 11, o.h);
+    ctx.fillRect(o.x + o.w - 13, top, 11, o.h);
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(o.x + 2, top, 11, o.h);
+    ctx.strokeRect(o.x + o.w - 13, top, 11, o.h);
     ctx.fillStyle = '#3f4652';
     ctx.fillRect(o.x - 4, top + 18, o.w + 8, 9);
     for (const dx of [28, 64, 98]) {
@@ -419,24 +433,38 @@ function drawBranch(ctx, o, stageIndex) {
       ctx.fillRect(o.x + dx - 2, top + 27, 4, 8);
     }
   } else {
-    // A clothesline: laundry hangs from the line, well above duck height.
-    ctx.strokeStyle = '#5d4020';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(o.x - 2, top + 22); ctx.lineTo(o.x + o.w + 2, top + 22); ctx.stroke();
-    ctx.fillStyle = '#c9563c';
-    ctx.fillRect(o.x + 20, top + 22, 22, 26);
+    // Outdoors: a low tree branch over the path — the oldest obstacle there
+    // is. A trunk on the left, the bough reaching across, leaves on top.
+    groundShadow(ctx, o.x + 16, 34);
+    ctx.fillStyle = '#6e4a26';
+    ctx.beginPath();
+    ctx.moveTo(o.x + 2, GROUND_Y);
+    ctx.quadraticCurveTo(o.x + 6, top + 40, o.x + 12, top + 14);
+    ctx.lineTo(o.x + 30, top + 14);
+    ctx.quadraticCurveTo(o.x + 26, top + 44, o.x + 28, GROUND_Y);
+    ctx.closePath(); ctx.fill();
     ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(o.x + 20, top + 22, 22, 26);
-    ctx.fillStyle = '#7fae4c';
-    for (const dx of [60, 71, 82]) {
-      ctx.beginPath(); ctx.ellipse(o.x + dx, top + 34, 4.5, 11, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#7a5230';
+    ctx.beginPath();
+    ctx.moveTo(o.x + 14, top + 16);
+    ctx.quadraticCurveTo(o.x + o.w / 2, top + 2, o.x + o.w + 4, top + 14);
+    ctx.lineTo(o.x + o.w + 4, top + 30);
+    ctx.quadraticCurveTo(o.x + o.w / 2, top + 20, o.x + 14, top + 30);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+    ctx.fillStyle = '#5d7a2c';
+    for (const [dx, dy, r] of [[30, 6, 15], [62, 0, 18], [94, 4, 15], [116, 10, 12]]) {
+      ctx.beginPath(); ctx.arc(o.x + dx, top + dy, r, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = '#e8e2d2';
-    ctx.fillRect(o.x + 96, top + 22, 18, 22);
-    ctx.strokeRect(o.x + 96, top + 22, 18, 22);
+    ctx.fillStyle = '#6d8a35';
+    for (const dx of [46, 80, 106]) {
+      ctx.beginPath(); ctx.ellipse(o.x + dx, top + 34, 4.5, 10, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
   }
-  // The duck sign hangs from the middle of the bar on a short cord.
+  // The duck sign hangs from the middle on a short cord.
   ctx.strokeStyle = 'rgba(46, 26, 10, 0.7)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -446,17 +474,33 @@ function drawBranch(ctx, o, stageIndex) {
   responseMarker(ctx, o.x + o.w / 2, top + 76, 'down', o.x * 0.06);
 }
 
-function drawCleaver(ctx, o, time) {
+function drawCleaver(ctx, game, o) {
   const cx = o.x + o.w / 2;
   if (o.phase === 'warn') {
-    // The telegraph: a pulsing shadow and a warning chevron above it.
-    const pulse = 0.6 + Math.sin(time * 16) * 0.25;
+    // It does not fall from the sky: the FARMER hurls it. The warn phase is
+    // the cleaver's arc from his hand to the spot where it will stick —
+    // the pulsing shadow marks that spot, so the read is: not there, soon.
+    const pulse = 0.6 + Math.sin(game.time * 16) * 0.25;
     ctx.fillStyle = `rgba(30, 10, 5, ${0.35 * pulse + 0.2})`;
     ctx.beginPath(); ctx.ellipse(cx, GROUND_Y + 14, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#c22f1d';
+    const p = 1 - Math.max(0, o.timer) / 0.8;
+    const fx = game.turkey.x - game.farmer.gap + 46;
+    const fy = GROUND_Y - 205;
+    const ax = fx + (cx - fx) * p;
+    const ay = fy + (GROUND_Y - 26 - fy) * p - Math.sin(p * Math.PI) * 235;
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(p * 5.2);
+    ctx.fillStyle = '#d7dde6';
     ctx.beginPath();
-    ctx.moveTo(cx - 13, 128); ctx.lineTo(cx + 13, 128); ctx.lineTo(cx, 148);
+    ctx.moveTo(-20, -16); ctx.lineTo(16, -16); ctx.lineTo(20, 4); ctx.lineTo(6, 18); ctx.lineTo(-20, 10);
     ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#8a94a2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#5f3820';
+    ctx.fillRect(2, -30, 9, 16);
+    ctx.restore();
     return;
   }
   const cy = GROUND_Y - o.drop;
@@ -607,14 +651,15 @@ function drawFarmer(ctx, game) {
     }
     return;
   }
-  const baseY = GROUND_Y;
+  const hopY = f.hopT > 0 ? -Math.sin((0.38 - f.hopT) / 0.38 * Math.PI) * 54 : 0;
+  const baseY = GROUND_Y + hopY;
   ctx.save();
   const lean = f.state === 'lunge' ? 0.22 : f.state === 'windup' ? -0.08 : 0.05;
   ctx.translate(x, baseY);
   ctx.rotate(lean);
   ctx.scale(1.3, 1.3); // a big man: he should loom, not match the turkey
-  const legSwing = Math.sin(f.runPhase) * 15;
-  const bent = f.state === 'winded' || f.state === 'search' ? 12 : 0;
+  const legSwing = f.hopT > 0 ? 4 : Math.sin(f.runPhase) * 15;
+  const bent = (f.state === 'winded' || f.state === 'search' ? 12 : 0) + (f.duckT > 0 ? 24 : 0);
 
   // Legs in overalls.
   ctx.strokeStyle = '#33526e';

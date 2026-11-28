@@ -50,6 +50,8 @@ export function createFarmer() {
     throwCooldown: 4.5,
     seesTurkey: true,
     runPhase: 0,
+    hopT: 0,
+    duckT: 0,
     grabDone: false,
   };
 }

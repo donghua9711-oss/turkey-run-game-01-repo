@@ -22,8 +22,10 @@ him the whole way.
 Dodge fences (singles, doubles and a tall stack only the flap clears),
 rolling pumpkins, mud, low lines, knife stands and roaring ovens. In the
 kitchen the farmer throws **two knives at a time**, lunges again sooner,
-and **cleavers drop from the ceiling** — a pulsing shadow warns where one
-will land. Grab corn to refill your feathers and score; a rare cranberry
+and **hurls cleavers** that arc over and stick in the floor ahead of you —
+a pulsing shadow warns where one will land. He is no ghost, either: fences,
+bales and islands block him too, so he hops them and ducks the low branch,
+same as you. Grab corn to refill your feathers and score; a rare cranberry
 mends a heart. The farmer is a real pursuer, not scenery: he reads the run
 at 8 Hz, telegraphs a lunge with a "!" before he dashes, gets winded when
 he misses, and searches when you hide. Three hearts, one podium, no
