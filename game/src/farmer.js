@@ -12,7 +12,7 @@
 // grab (terminal — the run ends caught).
 
 import {
-  GAP_DRIFT_CLEAN, GAP_GRAB, GAP_MAX, GAP_MUD_DRAIN, GAP_PER_STUMBLE,
+  GAP_DRIFT_CLEAN, GAP_GRAB, GAP_MAX, GAP_MUD_DRAIN,
 } from './config.js';
 
 const PERCEIVE_PERIOD = 0.125;
@@ -46,12 +46,14 @@ export function updateFarmer(game, dt, world) {
     }
   }
 
-  // Perception: cheap facts, refreshed on a timer.
+  // Perception: cheap facts, refreshed on a timer. (The stumble's gap cost
+  // is charged ONCE by the world at the moment of the hit — charging it per
+  // perception tick again was a balance bug the audit caught: one fence
+  // cost ~140 px of gap and no run could survive it.)
   f.perceiveTime -= dt;
   if (f.perceiveTime <= 0) {
     f.perceiveTime = PERCEIVE_PERIOD;
     f.seesTurkey = !t.hidden;
-    if (t.stumble > 0.3) f.gap -= GAP_PER_STUMBLE * 0.55;
   }
 
   // Continuous pressure: clean running pushes him back, mud drags the
@@ -82,10 +84,17 @@ export function updateFarmer(game, dt, world) {
       break;
     }
     case 'lunge': {
-      f.gap -= 265 * dt;
+      f.gap -= 240 * dt;
       if (f.gap <= GAP_GRAB + 26) {
-        changeState(f, 'grab');
-        game.events.push('grab');
+        // The grab connects only on a grounded, visible, unprotected
+        // turkey. Airborne (jump the "!" — that is the counter-play) or
+        // hidden, he snatches air and skids past into his winded state.
+        if (!t.grounded || t.hidden || t.invulnerable > 0) {
+          changeState(f, 'winded');
+          game.events.push('winded');
+        } else {
+          connectGrab(game, f);
+        }
       } else if (f.stateTime >= 0.55) {
         changeState(f, 'winded');
         game.events.push('winded');
@@ -93,7 +102,7 @@ export function updateFarmer(game, dt, world) {
       break;
     }
     case 'winded': {
-      f.gap += 95 * dt;
+      f.gap += 115 * dt;
       if (f.stateTime >= 1.15) {
         // He recovers faster in the kitchen — the last stage is the hottest.
         f.lungeCooldown = world.stageIndex >= 2 ? 1.6 + world.random() * 1.0 : 2.4 + world.random() * 1.6;
@@ -115,10 +124,32 @@ export function updateFarmer(game, dt, world) {
 
   if (f.gap > GAP_MAX) f.gap = GAP_MAX;
   if (f.gap <= GAP_GRAB && f.state !== 'grab') {
-    changeState(f, 'grab');
-    game.events.push('grab');
+    // Pressure alone never ends a run mid-air: he waits under a jumping
+    // turkey, and a grounded catch goes through the same wriggle-free
+    // rules as a lunge (a heart, not an instant dinner).
+    if (!t.grounded || t.hidden || t.invulnerable > 0) f.gap = GAP_GRAB;
+    else connectGrab(game, f);
   }
   return f;
+}
+
+// His hands close on the turkey. With hearts left, Bram wriggles free —
+// it costs a heart and a stumble, and the farmer needs a breather. With
+// none left, the grab is final.
+function connectGrab(game, f) {
+  const t = game.turkey;
+  t.hearts -= 1;
+  t.stumble = 0.55;
+  t.invulnerable = 1.4;
+  game.events.push('hit');
+  if (t.hearts <= 0) {
+    changeState(f, 'grab');
+    game.events.push('grab');
+  } else {
+    f.gap = 235;
+    changeState(f, 'winded');
+    game.events.push('wriggle');
+  }
 }
 
 function changeState(farmer, next) {

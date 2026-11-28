@@ -85,8 +85,11 @@ export function createWorld(seed) {
       o.kind = 'knife';
       o.x = fromX;
       o.y = 118; // height above the ground; arcs up, then falls
-      o.vx = 165;
-      o.vy = 250;
+      // Aimed, not random: the arc is solved so the blade crosses the
+      // turkey's column at standing-body height in ~0.95 s — duck it or
+      // jump it, both work, standing still does not.
+      o.vx = (game.farmer.gap - 16) / 0.95;
+      o.vy = 302; // solves y(0.95 s) ≈ 62: standing height — ducking (46) escapes, standing (70) does not
       o.spin = 0;
       o.passed = false;
     },
@@ -139,7 +142,7 @@ function spawnPattern(world, stage) {
   } else if (kind === 'fence' && roll < 0.35) {
     place('fence', 0); place('corn', 152); place('corn', 214); // the landing is the reward
   } else if (kind === 'fence' && roll < 0.62 && world.stageIndex >= 1) {
-    place('fence', 0); place('fence', 215); // double fence: jump, land, jump again
+    place('fence', 0); place('fence', 268); // double fence: two honest jumps, room to land between
   } else if (kind === 'fence' && world.stageIndex >= 1) {
     place('fence', 0, { h: 152 }); // the tall stack: only the flap clears it
   } else if (kind === 'mud' && roll < 0.5) {
@@ -206,7 +209,10 @@ export function updateWorld(game, world, dt) {
       const o = world.obstacles.find((it) => !it.active);
       if (o) {
         Object.assign(o, {
-          active: true, kind: 'cleaver', x: t.x + 200 + world.random() * 150,
+          // Thrown AHEAD so its arc (warn) + fall, all scrolling with the
+          // world, brings the blade down on the turkey's column — jumping
+          // is the dodge. (Before the audit fix it could never reach him.)
+          active: true, kind: 'cleaver', x: t.x + scrollSpeed(world, game) * 1.12 + world.random() * 30,
           y: 0, vx: 0, spin: 0, passed: false, rustle: 0,
           w: 44, h: 52, phase: 'warn', timer: 0.8, drop: 470,
         });
@@ -225,7 +231,7 @@ export function updateWorld(game, world, dt) {
       updateCleaver(game, world, o, dt, speed);
       continue;
     }
-    o.x -= (speed + o.vx) * dt;
+    if (o.kind !== 'knife') o.x -= (speed + o.vx) * dt; // knives fly forward, they do not scroll
     o.spin += dt * 9;
     if (o.kind === 'knife') {
       o.x += o.vx * dt;
@@ -295,8 +301,11 @@ export function updateWorld(game, world, dt) {
     // clear the obstacle's top (or, for the knife, it ducks underneath).
     if (o.kind === 'knife') {
       // The knife flies at standing-body height: duck under it or hop it.
+      // Below 46 px it has dropped under a ducking turkey's head for good —
+      // it can no longer hit anyone (the audit proved a fast-diving arc
+      // otherwise clips duckers at the trailing edge of the overlap).
       const bodyTop = t.ducking && t.grounded ? 38 : TURKEY_H;
-      if (o.y > t.y - 8 && o.y < t.y + bodyTop + 8) {
+      if (o.y >= 46 && o.y > t.y - 8 && o.y < t.y + bodyTop + 8) {
         o.active = false;
         if (hitTurkey(game)) burst(world, t.x, 500 - t.y, '#f3f0e6', 10, 240, 260);
       }
@@ -314,7 +323,9 @@ export function updateWorld(game, world, dt) {
       continue;
     }
 
-    const clearance = o.kind === 'oven' ? o.h - 6 : o.h - 2;
+    // Forgiving top edges: the collision top sits a few px inside the
+    // sprite, so a jump that visually clears the obstacle always counts.
+    const clearance = o.kind === 'oven' ? o.h - 10 : o.h - 8;
     if (t.y < clearance) {
       o.active = false;
       if (hitTurkey(game)) {
@@ -358,6 +369,7 @@ function isHazard(kind) {
 function updateCleaver(game, world, o, dt, speed) {
   const t = game.turkey;
   if (o.phase === 'warn') {
+    o.x -= speed * dt; // the arc travels with the world it flies over
     o.timer -= dt;
     if (o.timer <= 0) {
       o.phase = 'fall';

@@ -120,6 +120,9 @@ function handleEvents() {
         game.hitStop = 0.05;
         pushPopup(game, 'OUCH!', game.turkey.x - 16, 250, '#ffb3a0');
         break;
+      case 'wriggle':
+        pushPopup(game, 'WRIGGLED FREE!', game.turkey.x - 60, 210, '#ffe9a8');
+        break;
       case 'corn': sfx.corn(); break;
       case 'cranberry': sfx.cranberry(); break;
       case 'windup': sfx.windup(); break;
@@ -140,6 +143,7 @@ function handleEvents() {
 
 const STEP = 1 / 120;
 let accumulator = 0;
+let lastQuarter = 0;
 let lastStamp = performance.now();
 
 function tick(dt) {
@@ -185,8 +189,12 @@ function tick(dt) {
   game.popups = game.popups.filter((p) => p.life > 0);
 
   if (game.turkey.hearts <= 0 && game.screen === SCREEN.PLAYING) endRun(false);
-  if (Math.floor(game.distance) % 250 === 0 && game.distance > 10) {
-    announce(`${Math.floor(game.distance)} metres. The farmer is ${Math.round(game.farmer.gap)} pixels behind.`);
+  const quarter = Math.floor(game.distance / 250);
+  if (quarter !== lastQuarter) {
+    lastQuarter = quarter;
+    if (game.distance > 10) {
+      announce(`${Math.floor(game.distance)} metres. The farmer is ${Math.round(game.farmer.gap)} pixels behind.`);
+    }
   }
 }
 
